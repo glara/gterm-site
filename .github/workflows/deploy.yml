@@ -1,0 +1,51 @@
+name: Deploy site
+
+# Publishes the page to GitHub Pages with the current gTerm price from Polar.
+# Runs hourly so a price change in Polar reaches the page within the hour.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read price from Polar
+        env:
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
+          POLAR_PRODUCT_ID: ${{ vars.POLAR_PRODUCT_ID }}
+        run: |
+          mkdir -p _site
+          cp index.html icon.png CNAME _site/
+          if [ -z "$POLAR_ACCESS_TOKEN" ] || [ -z "$POLAR_PRODUCT_ID" ]; then
+            echo "::warning::POLAR_ACCESS_TOKEN or POLAR_PRODUCT_ID not set; publishing without a price"
+            exit 0
+          fi
+          curl -fsS -H "Authorization: Bearer $POLAR_ACCESS_TOKEN" \
+            "https://api.polar.sh/v1/products/$POLAR_PRODUCT_ID" -o product.json
+          jq '[.prices[] | select(.amount_type == "fixed" and (.is_archived | not))][0]
+              | {amount: .price_amount, currency: .price_currency, interval: .recurring_interval}' \
+            product.json > _site/price.json
+          cat _site/price.json
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4

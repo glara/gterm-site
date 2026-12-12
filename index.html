@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gTerm — a native macOS terminal</title>
+<meta name="description" content="gTerm is a fast, native macOS terminal with split panes, a command palette, SSH sessions and markdown rendering.">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --panel: #15181d;
+    --line: #262b33;
+    --text: #e6e8eb;
+    --muted: #9aa3ad;
+    --accent: #5fd38d;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 96px 0 64px; text-align: center; }
+  header img { width: 128px; height: 128px; }
+  h1 { font-size: 56px; letter-spacing: -0.02em; margin-top: 16px; }
+  .tagline { color: var(--muted); font-size: 21px; max-width: 560px; margin: 8px auto 32px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #07140c; }
+  .btn.secondary { border: 1px solid var(--line); }
+  .btn:hover { filter: brightness(1.1); }
+  .req { color: var(--muted); font-size: 14px; margin-top: 16px; }
+  .term { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 auto 96px; max-width: 760px; }
+  .term .bar { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .term .bar span { width: 12px; height: 12px; border-radius: 50%; background: #3a3f47; }
+  .term pre { font: 14px/1.7 var(--mono); padding: 20px 24px; color: var(--muted); white-space: pre-wrap; }
+  .term .p { color: var(--accent); }
+  .term .c { color: var(--text); }
+  h2 { font-size: 32px; letter-spacing: -0.01em; margin-bottom: 32px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-bottom: 96px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  kbd { font: 13px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--text); }
+  .buy { text-align: center; padding: 64px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 96px; }
+  .buy p { color: var(--muted); margin: -16px 0 28px; }
+  .buy .price { color: var(--text); font-size: 40px; font-weight: 700; margin: -8px 0 24px; }
+  .buy .price small { color: var(--muted); font-size: 17px; font-weight: 400; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="gTerm icon">
+    <h1>gTerm</h1>
+    <p class="tagline">A fast, native macOS terminal. Split panes, a command palette, SSH sessions and readable markdown, without the Electron weight.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy gTerm</a>
+      <a class="btn secondary" href="https://github.com/glara/gterm-site/releases/latest/download/gTerm.dmg">Download for macOS</a>
+    </div>
+    <p class="req">macOS 15 or later · Apple Silicon · a license key is needed to use the app</p>
+  </header>
+
+  <div class="term">
+    <div class="bar"><span></span><span></span><span></span></div>
+<pre><span class="p">~/projects ❯</span> <span class="c">ssh prod-db</span>
+Connected through the 1Password SSH agent
+<span class="p">~/projects ❯</span> <span class="c">cat NOTES.md</span>
+<span class="c">Release checklist</span>
+  • Build and sign the app
+  • Notarize the disk image
+  • Publish the release</pre>
+  </div>
+
+  <h2>Built for how you work</h2>
+  <div class="grid">
+    <div class="card"><h3>Native and fast</h3><p>Swift and AppKit throughout. It starts instantly and stays light on memory.</p></div>
+    <div class="card"><h3>Split panes</h3><p><kbd>⌘D</kbd> splits right, <kbd>⌘⇧D</kbd> splits down. New tabs open in the active pane's folder.</p></div>
+    <div class="card"><h3>Command palette</h3><p><kbd>⌘⇧P</kbd> finds any command, theme or SSH profile with fuzzy search.</p></div>
+    <div class="card"><h3>SSH sessions</h3><p>Save profiles, import <code>~/.ssh/config</code>, and use the 1Password SSH agent per profile.</p></div>
+    <div class="card"><h3>Readable markdown</h3><p>Markdown output is drawn formatted. <kbd>⌘⇧M</kbd> shows the source.</p></div>
+    <div class="card"><h3>Themes and plugins</h3><p>Configure fonts, colors, opacity and blur in one JSON file, and extend gTerm with plugins.</p></div>
+  </div>
+
+  <section class="buy">
+    <h2>Get gTerm</h2>
+    <p class="price" data-price hidden></p>
+    <p>Check out securely through Polar to get your license key.</p>
+    <a class="btn primary" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy gTerm</a>
+  </section>
+</div>
+<footer>© 2026 gTerm</footer>
+<script>
+  // price.json is written at deploy time from the Polar product (see .github/workflows/deploy.yml).
+  fetch("price.json", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((price) => {
+      if (!price || typeof price.amount !== "number") return;
+      const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: price.currency.toUpperCase() })
+        .format(price.amount / 100);
+      const per = price.interval ? ` <small>/ ${price.interval}</small>` : " <small>one-time</small>";
+      for (const el of document.querySelectorAll("[data-price]")) {
+        el.innerHTML = amount + per;
+        el.hidden = false;
+      }
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
