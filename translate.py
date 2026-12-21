@@ -57,7 +57,7 @@ SPANISH = {
     "Close a pane while something runs and gTerm names it and asks first. Lock a pane and ⌘W skips it. If a locked shell exits, the pane waits for you with a Restart button.": "Si cierras un panel con algo en marcha, gTerm te dice qué es y pregunta antes. Si lo bloqueas, ⌘W no lo cierra. Y si su shell termina, el panel te espera con un botón para reiniciarlo.",
     # Closing
     "Also in the box:": "También incluye:",
-    "split panes, a command palette, five themes plus your own colors, plugins written as one JSON file, and automatic updates.": "paneles divididos, paleta de comandos, cinco temas además de tus propios colores, plugins que son un solo archivo JSON y actualizaciones automáticas.",
+    "split panes, a command palette, six themes plus your own colors, plugins written as one JSON file, and automatic updates.": "paneles divididos, paleta de comandos, seis temas además de tus propios colores, plugins que son un solo archivo JSON y actualizaciones automáticas.",
     "Buy gTerm": "Comprar gTerm",
     "Runs on macOS 15 and later, on Apple Silicon. A license key from checkout unlocks the app.": "Funciona en macOS 15 o posterior, con Apple Silicon. Al comprar recibes una clave de licencia que activa la app.",
     # Price
