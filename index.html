@@ -4,94 +4,350 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gTerm — a native macOS terminal</title>
-<meta name="description" content="gTerm is a fast, native macOS terminal with split panes, a command palette, SSH sessions and markdown rendering.">
+<meta name="description" content="A native macOS terminal that draws markdown, keeps your SSH hosts, and shows what every tab is running.">
 <link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0d0f12;
-    --panel: #15181d;
-    --line: #262b33;
-    --text: #e6e8eb;
-    --muted: #9aa3ad;
-    --accent: #5fd38d;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  :root { --ink: #161B26; --ink2: #1E2532; --fg: #E8ECF4; --dim: rgba(232,236,244,.62); --blue: #9DB8FF; --card: rgba(13,16,24,.88); --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #8E9BAA; font-family: Geist, system-ui, sans-serif; color: var(--fg); }
+  a { color: var(--fg); }
+  a:hover { color: #fff; }
+  button { font: inherit; }
+  .tab:focus-visible, .dot:focus-visible, .ib:focus-visible, .cta:focus-visible, .toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .caret { display: inline-block; width: 8px; height: 15px; background: var(--blue); vertical-align: -2px; animation: blink 1.1s steps(1) infinite; }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+
+  nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 22px; padding: 0 20px; height: 30px; background: rgba(30,36,48,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-size: 13px; font-weight: 500; }
+  nav a { text-decoration: none; }
+  nav .brand { font-weight: 700; }
+  nav .grow { flex-grow: 1; }
+  main { padding: 48px 4vw 40px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+
+  .glass { border-radius: 14px; background: rgba(22,27,38,.62); backdrop-filter: blur(40px) saturate(1.4); -webkit-backdrop-filter: blur(40px) saturate(1.4); box-shadow: 0 30px 80px rgba(20,26,40,.45), 0 0 0 1px rgba(255,255,255,.08) inset; }
+  .lights { display: flex; gap: 8px; }
+  .lights span { width: 12px; height: 12px; border-radius: 50%; }
+  .lights span:nth-child(1) { background: #FF5F57; } .lights span:nth-child(2) { background: #FEBC2E; } .lights span:nth-child(3) { background: #28C840; }
+  .pane { border-radius: 12px; background: var(--card); border: 1px solid rgba(255,255,255,.08); }
+  .pane-head { display: flex; align-items: center; gap: 8px; }
+  .pane-head .title { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .pane-head .grow { flex-grow: 1; }
+  .meter { font: 11px var(--mono); color: var(--dim); }
+  .dot { width: 22px; height: 22px; border: 0; background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .dot span { width: 8px; height: 8px; border-radius: 50%; }
+  .ib { width: 26px; height: 26px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+  .mono { font: 13px/1.7 var(--mono); }
+  .note { font-size: 14px; line-height: 1.5; color: rgba(232,236,244,.72); }
+
+  .hero { width: 100%; max-width: 1240px; }
+  .hero-bar { display: flex; align-items: flex-start; padding: 6px 10px; }
+  .hero-bar .lights { padding: 6px 4px; }
+  .tabs { display: flex; gap: 6px; margin-left: 14px; flex-grow: 1; min-width: 0; }
+  .tab { flex: 0 1 240px; min-width: 0; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; text-align: left; background: rgba(13,16,24,.3); color: rgba(232,236,244,.72); border: 1px solid rgba(255,255,255,.08); }
+  button.tab { cursor: pointer; }
+  .tab svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .tab > span { min-width: 0; }
+  .tab b, .tab i, .tab small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+  .tab b { font-size: 12px; font-weight: 500; line-height: 16px; }
+  .tab i { font-size: 11px; line-height: 14px; opacity: .75; }
+  .tab small { font-size: 10px; line-height: 13px; opacity: .75; font-variant-numeric: tabular-nums; }
+  .tab[aria-selected="true"], .tab.on { background: var(--card); color: var(--fg); border-color: rgba(157,184,255,.6); }
+  .tab[aria-selected="true"] svg, .tab.on svg { color: var(--blue); }
+  .stage { padding: 0 10px 10px; }
+  .main-pane { box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .main-pane .pane-head { padding: 8px 10px 0; }
+  .main-pane .pane-head .title { color: rgba(232,236,244,.8); }
+  .view { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); gap: 48px; align-items: center; padding: 36px 40px 44px; min-height: 520px; }
+  .view[hidden] { display: none; }
+  .view h1, .view h2 { margin: 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1; letter-spacing: -.035em; font-weight: 700; }
+  .view p { margin: 22px 0 0; font-size: 18px; line-height: 1.5; color: rgba(232,236,244,.78); max-width: 34ch; }
+  .toggle { margin-top: 26px; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(157,184,255,.5); background: rgba(157,184,255,.14); color: var(--fg); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .toggle:hover { background: rgba(157,184,255,.24); }
+  .out { font: 13px/1.7 var(--mono); color: #C9D3E6; min-width: 0; overflow-x: auto; white-space: pre; }
+  .out .p { color: var(--blue); }
+  .out .h { color: var(--blue); font-weight: 700; display: inline-block; width: 100%; box-shadow: 0 1px rgba(232,236,244,.25); }
+  .out .c { color: #8FE3B0; }
+  .out .d { color: var(--dim); }
+  .out .e { color: #FF8A80; }
+  .out strong { color: #fff; }
+  .host { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9px; font-size: 14px; }
+  .host.on { background: rgba(157,184,255,.16); }
+  .host > span:first-child { flex: 1; min-width: 0; }
+  .host b { display: block; font-weight: 600; }
+  .host small { font: 12px var(--mono); color: var(--dim); }
+  .host .when { font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.1); color: rgba(232,236,244,.8); white-space: nowrap; }
+  .rest { width: 100%; max-width: 1240px; margin-top: 120px; color: var(--ink); font-size: 18px; line-height: 1.6; }
+  .rest p { margin: 0; max-width: 62ch; }
+
+  .sec { width: 100%; max-width: 1240px; display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 56px; align-items: center; margin-top: 120px; }
+  .sec h2 { margin: 0; font-size: clamp(36px, 4.4vw, 60px); line-height: 1; letter-spacing: -.035em; font-weight: 700; color: var(--ink); }
+  .sec p { margin: 20px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink2); max-width: 36ch; }
+  .kbd { display: inline-block; font: 500 14px var(--mono); color: var(--ink); background: rgba(244,246,250,.7); border-radius: 6px; padding: 3px 8px; margin-right: 6px; }
+  .keys { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--ink2); }
+  .dialog { position: absolute; top: 34px; left: 50%; width: 300px; margin-left: -150px; border-radius: 0 0 14px 14px; background: #2A3040; box-shadow: 0 18px 40px rgba(0,0,0,.5); padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .dialog .btns { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+  .dialog .btns span { flex: 1; padding: 6px; border-radius: 7px; background: rgba(255,255,255,.12); font-size: 13px; }
+
+  footer { margin-top: 140px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+  .dock { display: flex; align-items: flex-end; gap: 10px; padding: 8px 14px; border-radius: 22px; background: rgba(244,246,250,.35); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset; }
+  .dock .ph { width: 56px; height: 56px; border-radius: 14px; background: rgba(22,27,38,.25); }
+  .dock a { display: flex; flex-direction: column; align-items: center; text-decoration: none; }
+  .dock img { width: 92px; height: 92px; margin: -36px -8px 0; }
+  .dock a span { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-top: 2px; }
+  .price { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); }
+  .price small { font-size: 17px; font-weight: 500; color: var(--ink2); letter-spacing: 0; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 24px; border-radius: 12px; }
+  .btn.primary { background: var(--ink); color: #F4F6FA; box-shadow: 0 8px 24px rgba(20,26,40,.25); }
+  .btn.primary:hover { color: #fff; background: #000; }
+  .btn.secondary { background: #F4F6FA; color: var(--ink); box-shadow: 0 8px 24px rgba(20,26,40,.25); }
+  .btn.secondary:hover { color: var(--ink); background: #fff; }
+  .small { font-size: 14px; color: var(--ink2); margin: 0; }
+  .copy { margin: 48px 0 0; font-size: 13px; color: rgba(22,27,38,.7); }
+
+  @media (max-width: 860px) {
+    .sec { grid-template-columns: minmax(0,1fr); }
+        .hidesm { display: none !important; }
+    .view { grid-template-columns: minmax(0,1fr); gap: 32px; padding: 28px 20px 32px; }
+    .hero-bar { flex-direction: column; gap: 4px; }
+    .tabs { margin-left: 0; width: 100%; }
+    .hero .tab { padding: 0 8px; }
+    .hero .tab svg { display: none; }
   }
-  * { box-sizing: border-box; margin: 0; }
-  body { background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
-  a { color: inherit; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 96px 0 64px; text-align: center; }
-  header img { width: 128px; height: 128px; }
-  h1 { font-size: 56px; letter-spacing: -0.02em; margin-top: 16px; }
-  .tagline { color: var(--muted); font-size: 21px; max-width: 560px; margin: 8px auto 32px; }
-  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; }
-  .btn.primary { background: var(--accent); color: #07140c; }
-  .btn.secondary { border: 1px solid var(--line); }
-  .btn:hover { filter: brightness(1.1); }
-  .req { color: var(--muted); font-size: 14px; margin-top: 16px; }
-  .term { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 auto 96px; max-width: 760px; }
-  .term .bar { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  .term .bar span { width: 12px; height: 12px; border-radius: 50%; background: #3a3f47; }
-  .term pre { font: 14px/1.7 var(--mono); padding: 20px 24px; color: var(--muted); white-space: pre-wrap; }
-  .term .p { color: var(--accent); }
-  .term .c { color: var(--text); }
-  h2 { font-size: 32px; letter-spacing: -0.01em; margin-bottom: 32px; text-align: center; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-bottom: 96px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
-  .card h3 { font-size: 18px; margin-bottom: 6px; }
-  .card p { color: var(--muted); font-size: 15px; }
-  kbd { font: 13px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--text); }
-  .buy { text-align: center; padding: 64px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 96px; }
-  .buy p { color: var(--muted); margin: -16px 0 28px; }
-  .buy .price { color: var(--text); font-size: 40px; font-weight: 700; margin: -8px 0 24px; }
-  .buy .price small { color: var(--muted); font-size: 17px; font-weight: 400; }
-  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <img src="icon.png" alt="gTerm icon">
-    <h1>gTerm</h1>
-    <p class="tagline">A fast, native macOS terminal. Split panes, a command palette, SSH sessions and readable markdown, without the Electron weight.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy gTerm</a>
-      <a class="btn secondary" href="https://github.com/glara/gterm-site/releases/latest/download/gTerm.dmg">Download for macOS</a>
+<nav>
+  <span class="brand">gTerm</span>
+  <a href="#window">Markdown</a>
+  <a href="#ssh" class="hidesm">SSH</a>
+  <a href="#tabs" class="hidesm">Tabs</a>
+  <a href="#safety" class="hidesm">Locks</a>
+  <span class="grow"></span>
+  <a class="cta" href="#get">Buy</a>
+  <a class="cta" href="DOWNLOAD" data-download style="font-weight: 600">Download for macOS</a>
+</nav>
+
+<main id="window">
+  <div class="hero glass">
+    <div class="hero-bar">
+      <div class="lights"><span></span><span></span><span></span></div>
+      <div class="tabs" role="tablist" aria-label="Example tabs">
+        <button class="tab" role="tab" aria-selected="true" data-tab="markdown"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.500c0-.6.4-1 1-1h3.300l1.400 1.600H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg><span><b>api</b><i>~/api</i><small>idle · 0.0% · 6 MB</small></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ssh"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2.4 4 2.4 6S10 12 8 14M8 2C6 4 5.600 6 5.600 8S6 12 8 14"/></svg><span><b>ssh prod-eu-1</b><i>deploy@10.0.4.12</i><small>ssh · 0.1% · 9 MB</small></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="dev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.500C4 2.500 4.500 5 4.300 6.300 4.200 7.300 3.500 8 2.500 8c1 0 1.700.7 1.800 1.700C4.500 11 4 13.500 6 13.500M10 2.500c2 0 1.500 2.500 1.700 3.800.1 1 .8 1.700 1.800 1.700-1 0-1.700.7-1.800 1.700-.2 1.300.3 3.800-1.700 3.800"/></svg><span><b>npm run dev</b><i>~/web</i><small>node · 38.0% · 412 MB</small></span></button>
+      </div>
     </div>
-    <p class="req">macOS 15 or later · Apple Silicon · a license key is needed to use the app</p>
-  </header>
 
-  <div class="term">
-    <div class="bar"><span></span><span></span><span></span></div>
-<pre><span class="p">~/projects ❯</span> <span class="c">ssh prod-db</span>
-Connected through the 1Password SSH agent
-<span class="p">~/projects ❯</span> <span class="c">cat NOTES.md</span>
-<span class="c">Release checklist</span>
-  • Build and sign the app
-  • Notarize the disk image
-  • Publish the release</pre>
+    <div class="stage">
+      <div class="pane main-pane" id="pane">
+        <div class="pane-head">
+          <button class="dot" id="color" aria-label="Change pane color"><span></span></button>
+          <span class="title" id="main-title"></span>
+          <span class="grow"></span>
+          <span class="meter" id="meter"></span>
+          <button class="ib" id="lock" aria-label="Lock pane">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path id="lock-path" d="M5 7V5a3 3 0 0 1 5.6-1.5"></path></svg>
+          </button>
+        </div>
+
+        <div class="view" data-view="markdown">
+          <div>
+            <h1>The terminal that reads markdown.</h1>
+            <p>Print a README, release notes or an AI’s answer. gTerm draws the headings, tables and code right in the output.</p>
+            <button class="toggle" id="raw" aria-pressed="false">Show the source &nbsp;⌘⇧M</button>
+          </div>
+          <div class="out" id="md" aria-live="polite"></div>
+        </div>
+
+        <div class="view" data-view="ssh" hidden>
+          <div>
+            <h2>A server is a tab.</h2>
+            <p>Pick a saved host and it opens here, with its own icon and address. If the connection fails, the pane stays open so you can read why.</p>
+          </div>
+          <div class="out"><span class="d">deploy@prod-eu-1</span> <span class="p">~</span> $ uptime
+ 14:02:11 up 91 days,  load average: 0.08, 0.11
+<span class="d">deploy@prod-eu-1</span> <span class="p">~</span> $ <span class="caret"></span></div>
+        </div>
+
+        <div class="view" data-view="dev" hidden>
+          <div>
+            <h2>See the cost of every pane.</h2>
+            <p>CPU and memory cover the shell and everything it started. Lock the pane, top right, and ⌘W leaves it alone.</p>
+          </div>
+          <div class="out"><span class="p">~/web</span> $ npm run dev
+
+  <span class="c">VITE v6.0.3</span>  ready in 212 ms
+  ➜  Local:   http://localhost:5173/
+<span class="d">  hmr update /src/App.tsx</span></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <h2>Built for how you work</h2>
-  <div class="grid">
-    <div class="card"><h3>Native and fast</h3><p>Swift and AppKit throughout. It starts instantly and stays light on memory.</p></div>
-    <div class="card"><h3>Split panes</h3><p><kbd>⌘D</kbd> splits right, <kbd>⌘⇧D</kbd> splits down. New tabs open in the active pane's folder.</p></div>
-    <div class="card"><h3>Command palette</h3><p><kbd>⌘⇧P</kbd> finds any command, theme or SSH profile with fuzzy search.</p></div>
-    <div class="card"><h3>SSH sessions</h3><p>Save profiles, import <code>~/.ssh/config</code>, and use the 1Password SSH agent per profile.</p></div>
-    <div class="card"><h3>Readable markdown</h3><p>Markdown output is drawn formatted. <kbd>⌘⇧M</kbd> shows the source.</p></div>
-    <div class="card"><h3>Themes and plugins</h3><p>Configure fonts, colors, opacity and blur in one JSON file, and extend gTerm with plugins.</p></div>
-  </div>
-
-  <section class="buy">
-    <h2>Get gTerm</h2>
-    <p class="price" data-price hidden></p>
-    <p>Check out securely through Polar to get your license key.</p>
-    <a class="btn primary" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy gTerm</a>
+  <section id="ssh" class="sec">
+    <div>
+      <h2>Your servers, already in there.</h2>
+      <p>Import ~/.ssh/config and your hosts become a searchable list, with groups, favorites and a history of every connection.</p>
+      <p>Keys can stay in 1Password: turn on its SSH agent per host. gTerm runs the ssh that ships with macOS, so your config still applies.</p>
+      <div class="keys">
+        <span><span class="kbd">⌘⇧S</span>all your hosts</span>
+        <span><span class="kbd">⌘⇧K</span>connect to user@host</span>
+      </div>
+    </div>
+    <div class="glass" style="padding: 0 10px 10px">
+      <div class="lights" style="height: 34px; align-items: center; padding: 0 2px"><span></span><span></span><span></span></div>
+      <div class="pane" style="padding: 8px">
+        <div class="host on"><span><b>★ prod-eu-1</b><small>deploy@10.0.4.12</small></span><span class="pill">1Password</span><span class="when">2 minutes ago</span></div>
+        <div class="host"><span><b>★ bastion</b><small>ops@bastion.example.com:2222</small></span><span class="when">yesterday</span></div>
+        <div class="host"><span><b>staging</b><small>deploy@staging.example.com</small></span><span class="pill">Work</span><span class="when">3 days ago</span></div>
+        <div class="host"><span><b>nas</b><small>admin@192.168.1.20</small></span><span class="when">last month</span></div>
+      </div>
+    </div>
   </section>
-</div>
-<footer>© 2026 gTerm</footer>
+
+  <section id="tabs" class="sec">
+    <div class="glass" style="padding: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <span class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3H3v10h10V8M7 9l.4-2L13 1.500 14.500 3 9 8.600z"/></svg><span><b>nvim schema.sql</b><i>~/api/db</i><small>nvim · 0.4% · 38 MB</small></span></span>
+      <span class="tab on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.500C4 2.500 4.500 5 4.300 6.300 4.200 7.300 3.500 8 2.500 8c1 0 1.700.7 1.800 1.700C4.500 11 4 13.500 6 13.500M10 2.500c2 0 1.500 2.500 1.700 3.800.1 1 .8 1.700 1.800 1.700-1 0-1.700.7-1.800 1.700-.2 1.300.3 3.800-1.700 3.800"/></svg><span><b>npm run dev</b><i>~/web</i><small>node · 38.0% · 412 MB · 2 panes</small></span></span>
+      <span class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2.4 4 2.4 6S10 12 8 14M8 2C6 4 5.600 6 5.600 8S6 12 8 14"/></svg><span><b>ssh prod-eu-1</b><i>deploy@10.0.4.12</i><small>ssh · 0.1% · 9 MB</small></span></span>
+      <span class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.500c0-.6.4-1 1-1h3.300l1.400 1.600H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg><span><b>Release notes</b><i>~/web/docs</i><small>idle · 0.0% · 6 MB</small></span></span>
+    </div>
+    <div>
+      <h2>Tabs that tell you what’s running.</h2>
+      <p>Each tab shows its folder, the program in front and what it’s using. The icon follows: an editor, a server, a Node or Swift project.</p>
+      <p>Prefer them small? Switch to one-line tabs in Settings.</p>
+    </div>
+  </section>
+
+  <section id="safety" class="sec">
+    <div>
+      <h2>Nothing closes by accident.</h2>
+      <p>Close a pane while something runs and gTerm names it and asks first. Lock a pane and ⌘W skips it. If a locked shell exits, the pane waits for you with a Restart button.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div class="glass" style="padding: 0 10px 10px; position: relative">
+        <div class="lights" style="height: 34px; align-items: center; padding: 0 2px"><span></span><span></span><span></span></div>
+        <div class="pane mono" style="border-color: rgba(81,207,102,.6); height: 220px; padding: 12px 16px; color: rgba(232,236,244,.45)">
+          <div>$ npm run dev</div><div>  VITE v6.0.3  ready in 212 ms</div><div>  ➜  Local:   http://localhost:5173/</div>
+        </div>
+        <div class="dialog" role="img" aria-label="Close this pane? “node” is still running.">
+          <img src="icon.png" alt="" width="52" height="52">
+          <b style="font-size: 14px">Close this pane?</b>
+          <span style="font-size: 12px; line-height: 1.45; color: rgba(232,236,244,.78)">“node” is still running. Closing the pane will stop it.</span>
+          <div class="btns"><span>Cancel</span><span style="color: #FF8A80; font-weight: 600">Close</span></div>
+        </div>
+      </div>
+      <div class="glass" style="padding: 10px; width: 78%; align-self: flex-end">
+        <div class="pane" style="border-color: rgba(255,107,107,.6); height: 150px; padding: 8px 12px; position: relative">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: rgba(232,236,244,.8)">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #FF6B6B"></span>deploy@prod-eu-1<span style="flex-grow: 1"></span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#FF6B6B" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5 7V5a3 3 0 0 1 6 0v2"></path></svg>
+          </div>
+          <div style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 10px; background: rgba(60,68,88,.9); font-size: 12px">
+            Session ended (exit 0)
+            <span style="padding: 3px 10px; border-radius: 6px; background: #3D6EF5; font-weight: 600">Restart Shell</span>
+            <span style="padding: 3px 10px; border-radius: 6px; background: rgba(255,255,255,.14)">Close Pane</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rest">
+    <p><b>Also in the box:</b> split panes, a command palette, five themes plus your own colors, plugins written as one JSON file, and automatic updates.</p>
+  </section>
+
+  <footer id="get">
+    <div class="dock">
+      <span class="ph" aria-hidden="true"></span>
+      <span class="ph" aria-hidden="true"></span>
+      <a class="cta" href="DOWNLOAD" data-download aria-label="Download gTerm for macOS"><img src="icon.png" alt=""><span></span></a>
+      <span class="ph" aria-hidden="true"></span>
+      <span class="ph" aria-hidden="true"></span>
+    </div>
+    <p class="price" data-price hidden></p>
+    <div class="ctas">
+      <a class="btn primary cta" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy gTerm</a>
+      <a class="btn secondary cta" href="DOWNLOAD" data-download>Download for macOS</a>
+    </div>
+    <p class="small">Runs on macOS 15 and later, on Apple Silicon. A license key from checkout unlocks the app.</p>
+    <p class="copy">© 2026 gTerm</p>
+  </footer>
+</main>
+
 <script>
+  const DOWNLOAD_URL = "https://github.com/glara/gterm-site/releases/latest/download/gTerm.dmg";
+  for (const link of document.querySelectorAll("[data-download]")) link.href = DOWNLOAD_URL;
+
+  // Hero window: tabs, markdown toggle, pane color and lock behave like the app.
+  const palette = [null, "#FF6B6B", "#FF9F43", "#FFD43B", "#51CF66", "#6EA8FE", "#B197FC", "#F783AC", "#ADB5BD"];
+  const panes = {
+    markdown: { title: "~/api", meter: "0.0% · 6 MB", color: 5, locked: false },
+    ssh: { title: "ssh prod-eu-1", meter: "0.1% · 9 MB", color: 1, locked: false },
+    dev: { title: "npm run dev", meter: "38.0% · 412 MB", color: 4, locked: false },
+  };
+  const prompt = `<span class="p">~/api</span> $ cat RELEASE.md\n`;
+  const source = prompt + `# Release 2.4
+
+**Faster cold starts** and a new \`--watch\` flag.
+
+| Route   | Before | After |
+|---------|--------|-------|
+| /login  | 410 ms | 95 ms |
+| /search | 1.2 s  | 0.3 s |
+
+- [x] Migrate sessions
+- [ ] Remove the v1 API
+
+> Restart workers after deploying.
+`;
+  const drawn = prompt + `<span class="h">Release 2.4</span>
+
+<strong>Faster cold starts</strong> and a new <span class="c">--watch</span> flag.
+
+<span class="d">│</span> <strong>Route</strong>   <span class="d">│</span> <strong>Before</strong> <span class="d">│</span> <strong>After</strong> <span class="d">│</span>
+<span class="d">├─────────┼────────┼───────┤</span>
+<span class="d">│</span> /login  <span class="d">│</span> 410 ms <span class="d">│</span> 95 ms <span class="d">│</span>
+<span class="d">│</span> /search <span class="d">│</span> 1.2 s  <span class="d">│</span> 0.3 s <span class="d">│</span>
+
+<span class="c">☑</span> Migrate sessions
+☐ Remove the v1 API
+
+<span class="d">▎ Restart workers after deploying.</span>
+`;
+  let current = "markdown";
+  let raw = false;
+
+  function render() {
+    const pane = panes[current];
+    const color = palette[pane.color];
+    for (const tab of document.querySelectorAll("[data-tab]")) tab.setAttribute("aria-selected", String(tab.dataset.tab === current));
+    for (const view of document.querySelectorAll("[data-view]")) view.hidden = view.dataset.view !== current;
+    document.getElementById("pane").style.borderColor = color ? color + "99" : "rgba(255,255,255,.08)";
+    document.querySelector("#color span").style.background = color || "rgba(232,236,244,.3)";
+    document.getElementById("main-title").textContent = pane.title;
+    document.getElementById("meter").textContent = pane.meter;
+    document.getElementById("md").innerHTML = raw ? source : drawn;
+    const toggle = document.getElementById("raw");
+    toggle.setAttribute("aria-pressed", String(raw));
+    toggle.innerHTML = (raw ? "Draw it" : "Show the source") + " &nbsp;⌘⇧M";
+    const lock = document.getElementById("lock");
+    lock.setAttribute("aria-label", pane.locked ? "Unlock pane" : "Lock pane");
+    lock.style.color = pane.locked ? color || "#9DB8FF" : "rgba(232,236,244,.62)";
+    document.getElementById("lock-path").setAttribute("d", pane.locked ? "M5 7V5a3 3 0 0 1 6 0v2" : "M5 7V5a3 3 0 0 1 5.6-1.5");
+  }
+
+  for (const tab of document.querySelectorAll("[data-tab]")) tab.addEventListener("click", () => { current = tab.dataset.tab; render(); });
+  document.getElementById("raw").addEventListener("click", () => { raw = !raw; render(); });
+  document.getElementById("color").addEventListener("click", () => { panes[current].color = (panes[current].color + 1) % palette.length; render(); });
+  document.getElementById("lock").addEventListener("click", () => { panes[current].locked = !panes[current].locked; render(); });
+  render();
+
   // price.json is written at deploy time from the Polar product (see .github/workflows/deploy.yml).
   fetch("price.json", { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : null))
