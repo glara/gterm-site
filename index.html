@@ -6,6 +6,8 @@
 <title>gTerm — a native macOS terminal</title>
 <meta name="description" content="A native macOS terminal that draws markdown, keeps your SSH hosts, and shows what every tab is running.">
 <link rel="icon" href="icon.png">
+<link rel="alternate" hreflang="en" href="https://gterm.glara.dev/">
+<link rel="alternate" hreflang="es" href="https://gterm.glara.dev/es/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -128,6 +130,7 @@
   <a href="#tabs" class="hidesm">Tabs</a>
   <a href="#safety" class="hidesm">Locks</a>
   <span class="grow"></span>
+  <a href="es/index.html" hreflang="es" lang="es">Español</a>
   <a class="cta" href="#get">Buy</a>
   <a class="cta" href="DOWNLOAD" data-download style="font-weight: 600">Download for macOS</a>
 </nav>
@@ -349,13 +352,15 @@
   render();
 
   // price.json is written at deploy time from the Polar product (see .github/workflows/deploy.yml).
+  const LOCALE = "en-US";
+  const PERIODS = { month: "month", year: "year", once: "one-time" };
   fetch("price.json", { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : null))
     .then((price) => {
       if (!price || typeof price.amount !== "number") return;
-      const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: price.currency.toUpperCase() })
+      const amount = new Intl.NumberFormat(LOCALE, { style: "currency", currency: price.currency.toUpperCase() })
         .format(price.amount / 100);
-      const per = price.interval ? ` <small>/ ${price.interval}</small>` : " <small>one-time</small>";
+      const per = price.interval ? ` <small>/ ${PERIODS[price.interval] || price.interval}</small>` : ` <small>${PERIODS.once}</small>`;
       for (const el of document.querySelectorAll("[data-price]")) {
         el.innerHTML = amount + per;
         el.hidden = false;

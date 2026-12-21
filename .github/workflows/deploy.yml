@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html icon.png CNAME _site/
+          python3 translate.py _site
           if [ -z "$POLAR_ACCESS_TOKEN" ] || [ -z "$POLAR_PRODUCT_ID" ]; then
             echo "::warning::POLAR_ACCESS_TOKEN or POLAR_PRODUCT_ID not set; publishing without a price"
             exit 0
