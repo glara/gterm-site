@@ -36,15 +36,15 @@ h1{max-width:15ch;margin-inline:auto;font-size:clamp(38px,5vw,64px);font-weight:
 .menu .st{display:flex;align-items:center;gap:5px;margin-left:auto;padding:2px 8px;border-radius:5px;color:#fff;font-variant-numeric:tabular-nums}.st svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .st svg{display:none}[data-bar=work] .i-w,[data-bar=ask] .i-a,[data-bar=done] .i-d{display:block}.i-w circle{transform-origin:9px 9px;animation:r 1.1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .stage{padding:26px 26px 0;height:520px}
-.win{height:100%;border-radius:12px 12px 0 0;border:1px solid rgba(255,255,255,.13);border-bottom:0;background:#0E0C14;box-shadow:0 24px 70px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.win{height:100%;border-radius:12px 12px 0 0;border:1px solid rgba(255,255,255,.13);border-bottom:0;background:#101116;box-shadow:0 24px 70px rgba(0,0,0,.55);display:flex;flex-direction:column}
 .tabs{display:flex;align-items:center;gap:8px;padding:9px 12px}.dots{display:flex;gap:8px;margin:0 10px 0 4px}.dots i{width:12px;height:12px;border-radius:50%;background:#FF5F57}.dots i+i{background:#FEBC2E}.dots i+i+i{background:#28C840}
 .tab{position:relative;flex:1;max-width:236px;min-width:0;padding:6px 12px 7px 26px;border:1px solid transparent;border-radius:9px;background:none;text-align:left;cursor:pointer;line-height:1.35;color:#8F899D;transition:background-color .2s ease,color .2s ease}
 .tab b,.tab span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tab b{font-size:13px;font-weight:500}.tab span{font-size:11.5px;font-variant-numeric:tabular-nums}
-.tab[aria-pressed=true]{background:#1B1825;border-color:rgba(255,255,255,.14);color:#F1EEF7}.tab:hover{color:#F1EEF7}
+.tab[aria-pressed=true]{background:#181A22;border-color:#5B73B8;color:#F1EEF7}.tab:hover{color:#F1EEF7}
 .tab:before{content:"";position:absolute;left:11px;top:12px;width:7px;height:7px;border-radius:50%;background:#625C70}.tab[data-s=working]:before{background:var(--blue)}.tab[data-s="needs you"]:before{background:var(--ask)}.tab[data-s=done]:before{background:var(--ok)}
 .term{flex:1;margin:0 10px;padding:20px 24px;border-top:1px solid rgba(255,255,255,.08);font:400 14px/1.75 var(--mono);color:#CDC8D8;overflow:hidden}
 .term>div{animation:in .3s var(--out) both}@keyframes in{from{opacity:0;transform:translateY(4px)}}
-.d{color:#8A8498}.w{color:#fff;font-weight:600}.g{color:#5BE08A}.v{color:#B79BFF}.o{color:#FFB340}.box{display:inline-block;margin-top:8px;padding:8px 14px;border:1px solid rgba(255,179,64,.45);border-radius:8px}
+.d{color:#8A8498}.w{color:#fff;font-weight:600}.g{color:#5BE08A}.v{color:#7C9CF0}.o{color:#FFB340}.box{display:inline-block;margin-top:8px;padding:8px 14px;border:1px solid rgba(255,179,64,.45);border-radius:8px}
 .term h2{margin:10px 0 8px;font:600 17px/1.4 var(--mono);color:#fff}table{border-collapse:collapse;margin:4px 0 14px}th,td{padding:5px 22px 5px 12px;text-align:left;border:1px solid rgba(255,255,255,.14)}th{color:#fff;font-weight:600}
 .pop{position:absolute;top:46px;right:14px;display:flex;gap:12px;align-items:center;width:326px;padding:13px 14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:#2A2633;text-align:left;font-size:13.5px;line-height:1.4;cursor:pointer;box-shadow:0 18px 50px rgba(0,0,0,.55);transform:translateX(115%);opacity:0;visibility:hidden;transition:transform .5s var(--out),opacity .3s ease,visibility 0s .5s}
 .pop.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}.pop img{width:38px;height:38px}.pop b{display:block;font-weight:600}.pop span span{color:#CBC5D6}
@@ -133,7 +133,7 @@ footer{display:flex;gap:24px;margin-top:96px;padding:28px 0 40px;border-top:1px 
 <section class="mid">
 <h2 class="t">Everything in one window</h2>
 <p class="say">Split a tab into panes and give each one a color. Lock the one with your dev server and ⌘W skips it. If something is still running, gTerm asks before closing.</p>
-<div class="shot wide"><img src="img/panes.png" width="1920" height="880" loading="lazy" alt="Three panes: a locked dev server in green, finished tests in blue and an agent asking a question in orange"></div>
+<div class="shot wide"><img id="panes" src="img/panes-midnight.png" width="1920" height="880" loading="lazy" alt="Three panes: a locked dev server in green, finished tests in blue and an agent asking a question in orange"></div>
 </section>
 
 <section>
@@ -257,27 +257,28 @@ for (const shot of document.querySelectorAll(".shot")) {
 }
 full.addEventListener("click", (e) => { if (e.target.tagName !== "IMG") full.close(); });
 
-// Themes: real screenshots of the app. The images of a section change at once, when they have loaded.
-const pick = (bar, themes, images, kinds) => {
-  const folder = images[0].getAttribute("src").replace(/[^/]+$/, "");
-  let wanted;
-  for (const name of themes) {
+// Themes: real screenshots of the app. Picking one changes every screenshot of the page, once they have all loaded.
+const THEMES = ["Midnight", "Violite", "Graphite", "Ember", "Forest", "Paper"];
+const themed = { drawn: compare.querySelector("img"), source: compare.querySelector(".src"), diagram: $("#chart"), panes: $("#panes") };
+const folder = themed.drawn.getAttribute("src").replace(/[^/]+$/, "");
+let wanted;
+const pick = async (name) => {
+  wanted = name;
+  for (const button of document.querySelectorAll(".pick button")) button.setAttribute("aria-pressed", String(button.textContent === name));
+  const files = Object.keys(themed).map((kind) => `${folder}${kind}-${name.toLowerCase()}.png`);
+  await Promise.allSettled(files.map((file) => Object.assign(new Image(), { src: file }).decode()));
+  if (wanted === name) Object.values(themed).forEach((image, i) => { image.src = files[i]; });
+};
+for (const bar of document.querySelectorAll(".pick")) {
+  for (const name of THEMES) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = name;
-    button.setAttribute("aria-pressed", String(name === themes[0]));
-    button.addEventListener("click", async () => {
-      wanted = name;
-      for (const other of bar.children) other.setAttribute("aria-pressed", String(other === button));
-      const files = kinds.map((kind) => `${folder}${kind}-${name.toLowerCase()}.png`);
-      await Promise.allSettled(files.map((file) => Object.assign(new Image(), { src: file }).decode()));
-      if (wanted === name) images.forEach((image, i) => { image.src = files[i]; });
-    });
+    button.setAttribute("aria-pressed", String(name === THEMES[0]));
+    button.addEventListener("click", () => pick(name));
     bar.append(button);
   }
-};
-pick($("#pick"), ["Midnight", "Violite", "Graphite", "Ember", "Forest", "Paper"], [...compare.querySelectorAll("img")], ["drawn", "source"]);
-pick($("#tone"), ["Midnight", "Paper"], [$("#chart")], ["diagram"]);
+}
 
 // price.json is written at deploy time from the Polar product (see .github/workflows/deploy.yml).
 const LOCALE = "en-US";
