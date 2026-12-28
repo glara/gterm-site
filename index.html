@@ -29,7 +29,7 @@ nav a:not(.b):not(.btn){transition:color .15s ease}nav a:hover{color:#fff}
 .head{padding-top:92px;text-align:center}
 h1{max-width:15ch;margin-inline:auto;font-size:clamp(38px,5vw,64px);font-weight:600;line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
 .sub{max-width:33em;margin:22px auto 0;font-size:18px;color:#E2DDEE;text-wrap:balance}
-.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px}.fine{margin-top:16px;font-size:14px;color:#BDB6CC}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px}.fine{margin-top:16px;font-size:14px;color:#BDB6CC}.u{text-decoration:underline;text-underline-offset:3px}.u:hover{color:#fff}
 
 .desk{position:relative;margin-top:84px;border-radius:16px;border:1px solid var(--line);background:rgba(13,10,20,.82);overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.025),0 40px 120px rgba(0,0,0,.6)}
 .menu{display:flex;align-items:center;gap:20px;height:34px;padding:0 16px;font-size:13px;color:#D8D3E2;border-bottom:1px solid rgba(255,255,255,.06)}.menu b{font-weight:600;color:#fff}
@@ -88,7 +88,7 @@ footer{display:flex;gap:24px;margin-top:96px;padding:28px 0 40px;border-top:1px 
 <h1>The terminal for working with agents</h1>
 <p class="sub">Leave your agents working in several tabs. gTerm tells you when one needs you and lays out the answer so it is easy to read.</p>
 <div class="acts"><a class="btn" href="#buy" data-download>Download for macOS</a><a class="btn q" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy a license</a></div>
-<p class="fine">For macOS 15 or later, on Apple Silicon</p>
+<p class="fine">Beta. For macOS 15 or later, on Apple Silicon. <a class="u" href="#first">How to open it the first time</a></p>
 </div>
 <div class="desk" id="desk" data-bar="work">
 <div class="menu"><b>gTerm</b><span class="hide">Shell</span><span class="hide">Edit</span><span class="hide">View</span><span class="hide">Window</span><span class="hide">Help</span>
@@ -155,6 +155,7 @@ footer{display:flex;gap:24px;margin-top:96px;padding:28px 0 40px;border-top:1px 
 <p class="sub">Buy a license, download the app and paste the key that arrives by email. It works on up to three Macs.</p>
 <div class="acts"><a class="btn" href="https://buy.polar.sh/polar_cl_Xn3Q2pRx4g5lXu9oFkXHPKsJ6K3PXFdQ4gjSz4JWn0J">Buy a license</a><a class="btn q" href="#buy" data-download>Download for macOS</a></div></div>
 <div class="faq">
+<details id="first" open><summary>How do I open the beta the first time?</summary><p>Apple has not verified this beta yet, so macOS blocks it once. Drag gTerm to Applications, open it and click Done in the warning. Then go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway. After that it opens normally.</p></details>
 <details><summary>Can I use it without a license?</summary><p>No. You can download it, but it needs a key to open a terminal.</p></details>
 <details><summary>Will my Mac run it?</summary><p>Yes, if it has an Apple chip (M1 or later) and macOS 15 or later.</p></details>
 <details><summary>Which agents does it work with?</summary><p>Any that runs in a terminal. The live status shows for Claude Code and for programs that report theirs. Those that only send notifications show the notice.</p></details>

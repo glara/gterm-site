@@ -100,7 +100,10 @@ SPANISH = {
     '<span class="o">Renew 3 certificates on prod-eu-1?</span>': '<span class="o">¿Renuevo 3 certificados en prod-eu-1?</span>',
     "1. Yes, renew them": "1. Sí, renuévalos",
     "2. Not yet": "2. Todavía no",
-    "For macOS 15 or later, on Apple Silicon": "macOS 15 o posterior, con Apple Silicon",
+    "Beta. For macOS 15 or later, on Apple Silicon.": "Beta. Para macOS 15 o posterior, con Apple Silicon.",
+    "How to open it the first time": "Cómo abrirla la primera vez",
+    "How do I open the beta the first time?": "¿Cómo abro la beta la primera vez?",
+    "Apple has not verified this beta yet, so macOS blocks it once. Drag gTerm to Applications, open it and click Done in the warning. Then go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway. After that it opens normally.": "Apple aún no ha verificado esta beta, así que macOS la bloquea una vez. Arrastra gTerm a Aplicaciones, ábrela y haz clic en OK en la advertencia. Luego ve a Ajustes del Sistema → Privacidad y seguridad, baja y haz clic en Abrir igualmente. Después se abre con normalidad.",
 }
 
 
