@@ -12,7 +12,7 @@ ROOT = Path(__file__).parent
 
 SPANISH = {
     "gTerm: the Mac terminal for working with agents": "gTerm: la terminal para Mac hecha para trabajar con agentes",
-    "A terminal for Mac that tells you when an AI agent needs you, draws its markdown and keeps your SSH servers.": "Una terminal para Mac que te avisa cuando un agente de IA te necesita, dibuja su markdown y guarda tus servidores SSH.",
+    "A terminal for Mac that tells you when an AI agent needs you, draws its markdown and diagrams, and keeps your SSH servers.": "Una terminal para Mac que te avisa cuando un agente de IA te necesita, dibuja su markdown y sus diagramas, y guarda tus servidores SSH.",
     "Go do something else.<br>gTerm calls you.": "Haz otra cosa.<br>gTerm te avisa.",
     "While an agent works you can see it from anywhere on your Mac, even with gTerm hidden. It works with any agent that reports its status.": "Mientras un agente trabaja, lo ves desde cualquier parte de tu Mac, incluso con gTerm oculta. Funciona con cualquier agente que informe su estado.",
     "<b>In the Dock.</b> A light runs around the icon while there is work going on.": "<b>En el Dock.</b> Una luz recorre el ícono mientras hay trabajo en curso.",
@@ -24,6 +24,11 @@ SPANISH = {
     "<b>Renew certificates</b>": "<b>Renovar certificados</b>",
     "<b>On each tab.</b> Its task, its folder, how long it has been, and the CPU and memory it uses.": "<b>En cada pestaña.</b> Su tarea, su carpeta, cuánto lleva y la CPU y memoria que usa.",
     "<b>In a notification.</b> Click it and you are in the right pane.": "<b>En una notificación.</b> Haz clic y llegas al panel correcto.",
+    "<b>What is left of your Claude plan.</b> The menu bar list shows your session and your week, and warns you if the session will run out before it resets. It takes one line in Claude Code's settings.": "<b>Cuánto te queda de tu plan de Claude.</b> La lista de la barra de menús muestra tu sesión y tu semana, y te avisa si la sesión se va a acabar antes de renovarse. Requiere una línea en la configuración de Claude Code.",
+    "Ask for a diagram and see it": "Pide un diagrama y míralo ahí mismo",
+    "When an agent answers with a Mermaid flowchart, gTerm draws it right there, in your theme's colors. Click it to zoom, follow the connections of each step, and save it as an image or PDF.": "Cuando un agente responde con un diagrama de flujo en Mermaid, gTerm lo dibuja en la misma salida, con los colores de tu tema. Haz clic para acercarlo, seguir las conexiones de cada paso y guardarlo como imagen o PDF.",
+    "A checkout flowchart drawn by gTerm in the middle of an answer": "Un diagrama de flujo de una compra, dibujado por gTerm en medio de una respuesta",
+    'href="#diagrams">Diagrams</a>': 'href="#diagrams">Diagramas</a>',
     "Read the answer, not the symbols": "Lee la respuesta, no los símbolos",
     "Agents write in markdown, and most terminals show it raw. gTerm draws the headings, tables and checklists right in the output. Drag the line to compare, in any of its six themes.": "Los agentes escriben en markdown y la mayoría de las terminales lo muestra en bruto. gTerm dibuja los títulos, las tablas y las listas en la misma salida. Arrastra la línea para comparar, en cualquiera de sus seis temas.",
     "Release notes drawn by gTerm": "Notas de versión dibujadas por gTerm",
